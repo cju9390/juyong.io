@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>결과</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { margin:0; font-family:'Noto Sans KR',sans-serif; background:radial-gradient(circle,#2a2a35,#101014); color:#ecf0f1; display:flex; justify-content:center; min-height:100vh; padding:30px 0; box-sizing:border-box; }
+        .container { width:90%; max-width:650px; background:rgba(40,40,48,0.95); padding:30px 30px 40px; border-radius:15px; text-align:center; box-shadow:0 10px 40px rgba(0,0,0,0.8); }
+        h1 { color:#d4af37; margin:0 0 16px; font-size:1.4rem; letter-spacing:0.1em; }
+        .job-image { max-width:180px; height:auto; margin:0 auto 14px; display:block; border-radius:10px; filter:drop-shadow(0 0 15px rgba(212,175,55,0.4)); }
+        .job { font-size:32px; font-weight:bold; color:#d4af37; margin-bottom:12px; }
+
+        /* Passive / Skill */
+        .ps-row { display:flex; gap:12px; justify-content:center; margin-bottom:14px; }
+        .ps-col { flex:1; max-width:220px; }
+        .ps-label { font-size:0.7rem; color:#888; margin-bottom:6px; }
+        .ps-btn { width:100%; padding:8px 10px; background:#1a1a22; border:1px solid #444; border-radius:8px; color:#ecf0f1; font-size:0.78rem; cursor:pointer; position:relative; transition:border-color 0.2s, color 0.2s; word-break:keep-all; display:flex; align-items:center; gap:7px; text-align:left; }
+        .ps-btn:hover { border-color:#d4af37; color:#d4af37; }
+        .ps-btn:hover .ps-icon { filter:brightness(1.3) drop-shadow(0 0 4px #d4af37); }
+        .ps-icon { width:20px; height:20px; flex-shrink:0; opacity:0.85; transition:filter 0.2s; }
+        .ps-btn-text { flex:1; }
+        .ps-tooltip { position:fixed; background:rgba(20,20,28,0.97); border:1px solid #d4af37; color:#fff; font-size:0.75rem; padding:7px 12px; border-radius:8px; pointer-events:none; opacity:0; transition:opacity 0.15s; z-index:9999; max-width:240px; text-align:left; white-space:pre-wrap; display:none; }
+
+        .mbti { font-size:18px; color:#aaa; margin-bottom:20px; }
+
+        /* Tabs */
+        .tab-bar { display:flex; border-bottom:2px solid #333; margin-bottom:24px; gap:0; }
+        .tab-btn { flex:1; background:none; border:none; padding:10px 4px; color:#888; font-size:0.78rem; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-2px; transition:color 0.2s, border-color 0.2s; }
+        .tab-btn.active { color:#d4af37; border-bottom-color:#d4af37; font-weight:bold; }
+        .tab-pane { display:none; }
+        .tab-pane.active { display:block; }
+
+        /* Personality bars */
+        .bar-container { margin:16px 0; }
+        .bar-bg { width:100%; height:18px; background:#333; border-radius:9px; overflow:hidden; }
+        .bar-fill { height:100%; background:linear-gradient(90deg,#3498db,#e74c3c); }
+        .bar-label { font-size:13px; margin-top:4px; color:#aaa; }
+
+        /* Stat bars (stats tab) */
+        .stat-bar-row { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+        .stat-bar-row .stat-name { width:80px; font-size:0.8rem; color:#aaa; text-align:left; flex-shrink:0; }
+        .stat-bar-row .bar-wrap { flex:1; height:13px; background:#2a2a35; border-radius:6px; overflow:hidden; }
+        .stat-bar-row .bar-inner { height:100%; border-radius:6px; background:linear-gradient(90deg,#b8860b,#d4af37); transition:width 0.8s ease; }
+        .stat-bar-row .bar-inner.glow { background:linear-gradient(90deg,#d4af37,#ffe066); box-shadow:0 0 8px 2px #d4af3799; }
+        .stat-bar-row .stat-right { width:76px; display:flex; align-items:center; justify-content:flex-end; gap:5px; flex-shrink:0; }
+        .stat-bar-row .stat-val { font-size:0.95rem; color:#ecf0f1; font-weight:bold; }
+        .stat-bar-row .stat-val.glow { color:#ffe066; text-shadow:0 0 8px #d4af37, 0 0 16px #d4af3788; }
+        .badge-max { background:#d4af37; color:#000; font-size:0.58rem; font-weight:bold; padding:2px 5px; border-radius:8px; }
+
+        /* Party stats bars */
+        .comb-bar-row { display:flex; align-items:center; gap:8px; margin-bottom:11px; }
+        .comb-bar-row .stat-name { width:80px; font-size:0.8rem; color:#aaa; text-align:left; flex-shrink:0; }
+        .comb-bar-row .bar-wrap { flex:1; height:13px; background:#2a2a35; border-radius:6px; overflow:hidden; display:flex; }
+        .comb-bar-row .bar-base { height:100%; background:linear-gradient(90deg,#6b6010,#b8860b); transition:width 0.8s ease; }
+        .comb-bar-row .bar-plus { height:100%; background:linear-gradient(90deg,#2a6ab8,#64b4ff); transition:width 0.8s ease; }
+        .comb-bar-row .bar-minus { height:100%; background:linear-gradient(90deg,#7a1a1a,#c0392b); transition:width 0.8s ease; }
+        .comb-bar-row .stat-right { width:100px; display:flex; align-items:center; justify-content:flex-end; gap:5px; flex-shrink:0; }
+        .comb-bar-row .stat-after { font-size:0.88rem; color:#ecf0f1; font-weight:bold; }
+        .comb-bar-row .stat-delta { font-size:0.72rem; font-weight:bold; }
+        .comb-bar-row .stat-delta.pos { color:#64b4ff; }
+        .comb-bar-row .stat-delta.neg { color:#e74c3c; }
+        .comb-bar-row .stat-delta.neu { color:#666; }
+
+        /* Quest grid */
+        .quest-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px; }
+        .quest-card { background:#1a1a22; border:1px solid #333; border-radius:10px; padding:10px 12px; cursor:pointer; text-align:center; transition:border-color 0.2s, background 0.2s; }
+        .quest-card:hover { border-color:#d4af37; }
+        .quest-card.selected { border-color:#d4af37; background:rgba(212,175,55,0.08); }
+        .quest-card .q-title { font-size:0.85rem; font-weight:bold; color:#ecf0f1; }
+        .quest-card .q-details { display:none; margin-top:7px; padding-top:7px; border-top:1px solid #333; }
+        .quest-card.selected .q-details { display:block; }
+        .quest-card .q-desc { font-size:0.65rem; color:#888; margin-bottom:4px; }
+        .quest-card .q-stat { font-size:0.65rem; color:#d4af37; }
+
+        /* Weakness button */
+        .weakness-btn { width:100%; padding:12px; background:linear-gradient(90deg,#c49a1a,#d4af37); border:none; border-radius:10px; font-size:0.9rem; font-weight:bold; color:#000; cursor:pointer; margin-bottom:8px; transition:filter 0.2s; }
+        .weakness-btn:hover { filter:brightness(1.1); }
+        .weakness-sub { font-size:0.72rem; color:#888; margin-bottom:24px; }
+
+        /* Combined stats section */
+        #combined-section { display:none; background:#12121a; border:1px solid #333; border-radius:12px; padding:20px; margin-bottom:20px; }
+        #combined-section h3 { color:#d4af37; margin:0 0 6px; font-size:1rem; }
+        #combined-section .sub { font-size:0.72rem; color:#888; margin-bottom:16px; }
+
+        /* Party slots */
+        .slots-row { display:flex; gap:12px; margin-bottom:24px; }
+        .party-slot { flex:1; min-height:120px; border:1px dashed #444; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:10px; background:transparent; transition:border-color 0.3s, background 0.3s; font-size:0.75rem; gap:4px; position:relative; }
+        .slot-remove { position:absolute; top:6px; right:8px; background:none; border:none; color:#555; font-size:0.85rem; cursor:pointer; padding:0; line-height:1; }
+        .slot-remove:hover { color:#e74c3c; }
+
+        /* Adventurer list */
+        #adventurer-list, #quest-adventurer-list { display:grid; grid-template-columns:1fr 1fr; gap:8px; max-height:340px; overflow-y:auto; }
+        .adv-card { display:flex; align-items:center; gap:8px; background:#1a1a22; border:1px solid #2a2a35; border-radius:8px; padding:8px 10px; text-align:left; cursor:pointer; transition:border-color 0.2s, background 0.2s; user-select:none; }
+        .adv-card:hover { border-color:#555; }
+        .adv-card.in-party { border-color:#d4af37; background:rgba(212,175,55,0.1); }
+        .adv-card .slot-badge { font-size:0.6rem; background:#d4af37; color:#000; border-radius:6px; padding:1px 5px; font-weight:bold; flex-shrink:0; }
+        #adventurer-list::-webkit-scrollbar, #quest-adventurer-list::-webkit-scrollbar { width:4px; }
+        #adventurer-list::-webkit-scrollbar-track, #quest-adventurer-list::-webkit-scrollbar-track { background:#111; }
+        #adventurer-list::-webkit-scrollbar-thumb, #quest-adventurer-list::-webkit-scrollbar-thumb { background:#444; border-radius:2px; }
+
+        .section-title { color:#d4af37; margin:20px 0 12px; font-size:1rem; }
+        .btn { display:block; margin-top:30px; padding:14px; width:100%; background:#d4af37; border:none; border-radius:8px; font-weight:bold; font-size:1rem; cursor:pointer; }
+        .btn:hover { background:#f1c40f; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>모험가의 직업</h1>
+
+    {% if result.image %}
+    <img src="/static/images/{{ result.image }}" alt="{{ result.job }}" class="job-image">
+    {% endif %}
+
+    <div class="job">{{ result.job }}</div>
+
+    <!-- Passive / Skill -->
+    <div class="ps-row">
+        <div class="ps-col">
+            <div class="ps-label">[ 패시브 ]</div>
+            {% for p in result.passive %}
+            {% set parts = p.split(' - ', 1) %}
+            <button class="ps-btn" data-tooltip="{{ parts[1] if parts|length > 1 else '' }}">
+                <img src="/static/images/{{ result.passive_image }}" class="ps-icon" alt="">
+                <span class="ps-btn-text">{{ parts[0] }}</span>
+            </button>
+            {% endfor %}
+        </div>
+        <div class="ps-col">
+            <div class="ps-label">[ 스킬 ]</div>
+            {% for s in result.skill %}
+            {% set parts = s.split(' - ', 1) %}
+            <button class="ps-btn" data-tooltip="{{ parts[1] if parts|length > 1 else '' }}">
+                <img src="/static/images/{{ result.skill_image }}" class="ps-icon" alt="">
+                <span class="ps-btn-text">{{ parts[0] }}</span>
+            </button>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="mbti">{{ result.mbti }}</div>
+
+    <!-- Tabs -->
+    <div class="tab-bar">
+        <button class="tab-btn active" onclick="showTab('personality',this)">📊 성향 분석</button>
+        <button class="tab-btn" onclick="showTab('stats',this)">⚔️ 능력치</button>
+        <button class="tab-btn" onclick="showTab('party',this)">🛡️ 파티 구성</button>
+        <button class="tab-btn" onclick="showTab('quest',this)">📜 오늘의 퀘스트</button>
+    </div>
+
+    <!-- Tab: 성향 분석 -->
+    <div id="tab-personality" class="tab-pane active">
+        <h3 class="section-title">📊 성향 분석</h3>
+        {% for pair in [('E','I'), ('N','S'), ('T','F'), ('J','P')] %}
+        <div class="bar-container">
+            <strong>{{ pair[0] }} vs {{ pair[1] }}</strong>
+            <div class="bar-bg">
+                <div class="bar-fill" style="width:{{ result.ratios[pair[0]] }}%;"></div>
+            </div>
+            <div class="bar-label">{{ pair[0] }} {{ result.ratios[pair[0]]|round(1) }}% / {{ pair[1] }} {{ result.ratios[pair[1]]|round(1) }}%</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Tab: 능력치 -->
+    <div id="tab-stats" class="tab-pane">
+        <h3 class="section-title">⚔️ 당신의 능력치</h3>
+        <div style="max-width:360px;margin:0 auto 20px;">
+            <canvas id="myRadarChart"></canvas>
+        </div>
+        <h3 class="section-title">📋 능력치 상세</h3>
+        <div id="my-stat-bars" style="padding:0 10px;"></div>
+    </div>
+
+    <!-- Tab: 오늘의 퀘스트 -->
+    <div id="tab-quest" class="tab-pane">
+        <h3 class="section-title">📖 오늘의 퀘스트</h3>
+        <p style="font-size:0.78rem;color:#888;margin:-6px 0 16px;">오늘 상황에 맞는 퀘스트를 선택하면 최적 파티를 자동 추천합니다</p>
+        <div class="quest-grid" id="quest-grid"></div>
+
+        <!-- Combined stats (quest tab) -->
+        <div id="quest-combined-section" style="display:none;background:#12121a;border:1px solid #333;border-radius:12px;padding:20px;margin-bottom:20px;">
+            <h3 style="color:#d4af37;margin:0 0 6px;font-size:1rem;">⚡ 파티 합류 후 능력치 변화</h3>
+            <div style="font-size:0.72rem;color:#888;margin-bottom:16px;">내 스탯 기준 · 파티 합류 시 팀 평균 증감</div>
+            <div style="max-width:320px;margin:0 auto 16px;">
+                <canvas id="questPartyChart" height="260"></canvas>
+            </div>
+            <div id="quest-combined-bars" style="padding:0 10px;"></div>
+        </div>
+
+        <!-- Party slots (quest tab) -->
+        <h3 class="section-title">🛡️ 파티 슬롯</h3>
+        <div class="slots-row">
+            <div class="party-slot" id="qslot-0"><div style="font-size:1.8rem;color:#444;">+</div><div style="color:#555;">슬롯 1</div></div>
+            <div class="party-slot" id="qslot-1"><div style="font-size:1.8rem;color:#444;">+</div><div style="color:#555;">슬롯 2</div></div>
+            <div class="party-slot" id="qslot-2"><div style="font-size:1.8rem;color:#444;">+</div><div style="color:#555;">슬롯 3</div></div>
+        </div>
+
+        <!-- Adventurer list (quest tab) -->
+        <h3 class="section-title">👥 모험가 목록</h3>
+        <div id="quest-adventurer-list"><div style="color:#555;text-align:center;padding:20px;">불러오는 중...</div></div>
+    </div>
+
+    <!-- Tab: 파티 구성 -->
+    <div id="tab-party" class="tab-pane">
+        <button class="weakness-btn" onclick="recommendByWeakness()">⚡ 내 약점 보완 추천</button>
+        <div class="weakness-sub">내 약점 스탯을 채워줄 파티원을 자동 선택합니다</div>
+
+        <!-- Combined stats -->
+        <div id="combined-section">
+            <h3>⚡ 파티 합류 후 능력치 변화</h3>
+            <div class="sub">내 스탯 기준 · 파티 합류 시 팀 평균 증감</div>
+            <div style="max-width:320px;margin:0 auto 16px;">
+                <canvas id="partyChart" height="260"></canvas>
+            </div>
+            <div id="combined-bars" style="padding:0 10px;"></div>
+        </div>
+
+        <!-- Party slots -->
+        <h3 class="section-title">🛡️ 파티 슬롯</h3>
+        <div class="slots-row">
+            <div class="party-slot" id="slot-0"><div style="font-size:1.8rem;color:#444;">+</div><div style="color:#555;">슬롯 1</div></div>
+            <div class="party-slot" id="slot-1"><div style="font-size:1.8rem;color:#444;">+</div><div style="color:#555;">슬롯 2</div></div>
+            <div class="party-slot" id="slot-2"><div style="font-size:1.8rem;color:#444;">+</div><div style="color:#555;">슬롯 3</div></div>
+        </div>
+
+        <!-- Adventurer list -->
+        <h3 class="section-title">👥 모험가 목록</h3>
+        <div id="adventurer-list"><div style="color:#555;text-align:center;padding:20px;">불러오는 중...</div></div>
+    </div>
+
+    <button class="btn" onclick="location.href='/'">다시하기</button>
+</div>
+
+<script>
+const myStats   = {{ result.stats | tojson }};
+const formulas  = {{ result.formulas | tojson }};
+
+const STAT_LABELS  = ['⚔️ 무력','🔮 마력','✨ 신성력','🍃 민첩성','👑 통솔력','🛡️ 생존력'];
+const STAT_SHORT   = ['무력','마력','신성력','민첩성','통솔력','생존력'];
+const STAT_ICONS   = ['⚔️','🔮','✨','🍃','👑','🛡️'];
+const STAT_DESCS   = ["물리적인 힘과 전투 능력","마법 사용 능력과 마력량","치유 및 축복 능력","속도와 회피 능력","리더십과 지휘 능력","버티는 힘과 적응력"];
+
+const QUESTS = [
+    {emoji:"⚔️", name:"던전 공략", desc:"집중해야 하는 날",    statLabel:"무력 + 마력",           idx:[0,1]},
+    {emoji:"🎉", name:"왕도 축제", desc:"신나게 노는 날",       statLabel:"민첩성 + 통솔력",        idx:[3,4]},
+    {emoji:"👑", name:"왕실 알현", desc:"중요한 발표/회의",      statLabel:"통솔력 + 마력",           idx:[4,1]},
+    {emoji:"🌿", name:"야영 & 휴식",desc:"체력 회복이 필요한 날",statLabel:"생존력 집중",             idx:[5]},
+    {emoji:"📜", name:"고대 유적 탐사",desc:"새로운 걸 배우는 날",statLabel:"마력 + 민첩성",         idx:[1,3]},
+    {emoji:"🛡️", name:"대규모 전투",desc:"팀워크가 필요한 날",  statLabel:"통솔력 + 무력 + 생존력", idx:[4,0,5]},
+    {emoji:"🧙", name:"마법 연구",  desc:"창의적인 작업 날",     statLabel:"마력 집중",              idx:[1]},
+    {emoji:"🍻", name:"길드 파티",  desc:"사교·네트워킹",        statLabel:"통솔력 + 민첩성",        idx:[4,3]},
+];
+
+let allUsers           = [];
+let selectedParty      = [];   // 파티 구성 탭
+let questSelectedParty = [];   // 퀘스트 탭
+let partyChart         = null;
+let questPartyChart    = null;
+
+// ── Tab switching ──
+function showTab(name, btn) {
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-'+name).classList.add('active');
+    btn.classList.add('active');
+}
+
+// ── Radar chart (my stats) ──
+(function(){
+    const ctx = document.getElementById('myRadarChart').getContext('2d');
+    new Chart(ctx, {
+        type:'radar',
+        data:{
+            labels: STAT_LABELS,
+            datasets:[{data:myStats, backgroundColor:'rgba(212,175,55,0.35)', borderColor:'#d4af37', pointBackgroundColor:'#fff', borderWidth:2}]
+        },
+        options:{
+            scales:{r:{min:0,max:10,ticks:{display:false},grid:{color:'rgba(255,255,255,0.1)'},angleLines:{color:'rgba(255,255,255,0.2)'},pointLabels:{color:'#ecf0f1',font:{size:12,weight:'bold'}}}},
+            plugins:{legend:{display:false}, tooltip:{backgroundColor:'rgba(20,20,25,0.95)',titleColor:'#d4af37',bodyColor:'#fff',borderColor:'#d4af37',borderWidth:1,displayColors:false,padding:10,
+                callbacks:{label(ctx){const i=ctx.dataIndex;return[` 수치: ${ctx.raw}/10`,` 조합: ${formulas[i]}`,` ${STAT_DESCS[i]}`];}}
+            }}
+        }
+    });
+})();
+
+// ── My stat bars ──
+(function(){
+    const maxVal = Math.max(...myStats);
+    const html = myStats.map((v,i) => `
+        <div class="stat-bar-row">
+            <span class="stat-name">${STAT_LABELS[i]}</span>
+            <div class="bar-wrap"><div class="bar-inner${v===maxVal?' glow':''}" style="width:${v/10*100}%"></div></div>
+            <div class="stat-right">
+                <span class="stat-val${v===maxVal?' glow':''}">${v}</span>
+                ${v===maxVal?'<span class="badge-max">최고</span>':''}
+            </div>
+        </div>`).join('');
+    document.getElementById('my-stat-bars').innerHTML = html;
+})();
+
+// ── Quest grid ──
+(function(){
+    const grid = document.getElementById('quest-grid');
+    grid.innerHTML = QUESTS.map((q,i) => `
+        <div class="quest-card" id="qcard-${i}" onclick="selectQuest(${i})">
+            <div class="q-title">${q.emoji} ${q.name}</div>
+            <div class="q-details">
+                <div class="q-desc">${q.desc}</div>
+                <div class="q-stat">${q.statLabel}</div>
+            </div>
+        </div>`).join('');
+})();
+
+function selectQuest(i) {
+    document.querySelectorAll('.quest-card').forEach((c,j) => c.classList.toggle('selected', j===i));
+    questRecommendByStatIndices(QUESTS[i].idx);
+}
+
+function recommendByWeakness() {
+    const weakIdx = [...myStats.keys()].sort((a,b) => myStats[a]-myStats[b]);
+    partyRecommendByStatIndices(weakIdx);
+}
+
+// ── 퀘스트 탭 전용 추천 ──
+function questRecommendByStatIndices(indices) {
+    const pickedIds = new Set();
+    questSelectedParty = [];
+
+    for (const si of indices) {
+        if (questSelectedParty.length >= 3) break;
+        const col = ['atk','mag','holy','dex','lead','sur'][si];
+        const best = [...allUsers].sort((a,b) => b[col]-a[col]).find(u => !pickedIds.has(u.id));
+        if (best) { pickedIds.add(best.id); questSelectedParty.push({...best, targetStatIdx:si}); }
+    }
+    if (questSelectedParty.length < 3) {
+        const byTotal = [...allUsers]
+            .filter(u => !pickedIds.has(u.id))
+            .sort((a,b) => (b.atk+b.mag+b.holy+b.dex+b.lead+b.sur)-(a.atk+a.mag+a.holy+a.dex+a.lead+a.sur));
+        for (const u of byTotal) {
+            if (questSelectedParty.length >= 3) break;
+            const stats = [u.atk,u.mag,u.holy,u.dex,u.lead,u.sur];
+            questSelectedParty.push({...u, targetStatIdx: stats.indexOf(Math.max(...stats))});
+            pickedIds.add(u.id);
+        }
+    }
+
+    renderQuestSlots();
+    updateQuestCombinedStats();
+    renderQuestAdvList();
+}
+
+function removeFromQuestSlot(slotIdx) {
+    questSelectedParty.splice(slotIdx, 1);
+    renderQuestSlots();
+    updateQuestCombinedStats();
+    renderQuestAdvList();
+}
+
+function renderQuestSlots() {
+    for (let i=0; i<3; i++) {
+        const slot = document.getElementById(`qslot-${i}`);
+        const m    = questSelectedParty[i];
+        if (m) {
+            const stats = [m.atk,m.mag,m.holy,m.dex,m.lead,m.sur];
+            slot.style.border='1px solid #d4af37';
+            slot.style.background='rgba(212,175,55,0.05)';
+            slot.innerHTML = `
+                <button class="slot-remove" onclick="removeFromQuestSlot(${i})">✕</button>
+                <img src="/static/images/${m.img_url||''}" onerror="this.style.display='none'"
+                     style="width:54px;height:54px;border-radius:8px;object-fit:cover;background:#111;margin-bottom:4px;">
+                <div style="font-size:0.8rem;font-weight:bold;color:#d4af37;word-break:keep-all;">${m.name||m.job}</div>
+                <div style="font-size:0.65rem;color:#888;">${m.mbti}</div>
+                <div style="font-size:0.65rem;color:#d4af37;margin-top:3px;">${STAT_ICONS[m.targetStatIdx]} ${stats[m.targetStatIdx]}</div>`;
+        } else {
+            slot.style.border='1px dashed #444'; slot.style.background='transparent';
+            slot.innerHTML = `<div style="font-size:1.8rem;color:#444;">+</div><div style="color:#555;font-size:0.75rem;">슬롯 ${i+1}</div>`;
+        }
+    }
+}
+
+function updateQuestCombinedStats() {
+    const sec = document.getElementById('quest-combined-section');
+    if (!questSelectedParty.length) { sec.style.display='none'; return; }
+    sec.style.display = 'block';
+
+    const partySum = questSelectedParty.reduce((acc,m) => {
+        const s=[m.atk,m.mag,m.holy,m.dex,m.lead,m.sur];
+        return acc.map((v,i) => v+s[i]);
+    }, [0,0,0,0,0,0]);
+    const n = questSelectedParty.length;
+    const teamAvg = myStats.map((v,i) => +((v + partySum[i]) / (n+1)).toFixed(1));
+
+    if (questPartyChart) {
+        questPartyChart.data.datasets[0].data = myStats;
+        questPartyChart.data.datasets[1].data = teamAvg;
+        questPartyChart.update();
+    } else {
+        const ctx = document.getElementById('questPartyChart').getContext('2d');
+        questPartyChart = new Chart(ctx, {
+            type:'radar',
+            data:{
+                labels: STAT_LABELS,
+                datasets:[
+                    {label:'내 스탯',   data:myStats,  backgroundColor:'rgba(212,175,55,0.15)', borderColor:'rgba(212,175,55,0.5)', borderWidth:1, pointBackgroundColor:'#d4af37', pointRadius:3},
+                    {label:'파티 합류 후', data:teamAvg, backgroundColor:'rgba(100,180,255,0.3)',  borderColor:'#64b4ff',              borderWidth:2, pointBackgroundColor:'#64b4ff', pointRadius:4},
+                ]
+            },
+            options:{
+                scales:{r:{min:0,max:10,ticks:{display:false},grid:{color:'rgba(255,255,255,0.1)'},angleLines:{color:'rgba(255,255,255,0.2)'},pointLabels:{color:'#ecf0f1',font:{size:11,weight:'bold'}}}},
+                plugins:{legend:{labels:{color:'#aaa',font:{size:10},boxWidth:12}}}
+            }
+        });
+    }
+
+    document.getElementById('quest-combined-bars').innerHTML = myStats.map((mv,i) => {
+        const after = teamAvg[i];
+        const delta = +(after - mv).toFixed(1);
+        const basePct  = mv / 10 * 100;
+        const deltaPct = Math.abs(delta) / 10 * 100;
+        const deltaClass = delta > 0 ? 'pos' : delta < 0 ? 'neg' : 'neu';
+        const deltaStr   = delta > 0 ? `+${delta}` : delta < 0 ? `${delta}` : '±0';
+        const deltaBar   = delta > 0 ? `<div class="bar-plus" style="width:${deltaPct}%"></div>` : '';
+        const baseActualPct = delta < 0 ? Math.max(0, (mv + delta) / 10 * 100) : basePct;
+        return `<div class="comb-bar-row">
+            <span class="stat-name">${STAT_LABELS[i]}</span>
+            <div class="bar-wrap">
+                <div class="bar-base" style="width:${delta < 0 ? baseActualPct : basePct}%"></div>
+                ${deltaBar}
+            </div>
+            <div class="stat-right">
+                <span class="stat-after">${after}</span>
+                <span class="stat-delta ${deltaClass}">(${deltaStr})</span>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function toggleQuestAdvCard(userId) {
+    const u = allUsers.find(u => u.id === userId);
+    if (!u) return;
+    const partyIdx = questSelectedParty.findIndex(p => p.id === userId);
+    if (partyIdx !== -1) {
+        questSelectedParty.splice(partyIdx, 1);
+    } else {
+        if (questSelectedParty.length >= 3) return;
+        const stats = [u.atk,u.mag,u.holy,u.dex,u.lead,u.sur];
+        questSelectedParty.push({...u, targetStatIdx: stats.indexOf(Math.max(...stats))});
+    }
+    renderQuestSlots();
+    updateQuestCombinedStats();
+    renderQuestAdvList();
+}
+
+function renderQuestAdvList() {
+    const container = document.getElementById('quest-adventurer-list');
+    if (!allUsers.length) { container.innerHTML='<div style="color:#555;text-align:center;padding:20px;">등록된 모험가가 없습니다</div>'; return; }
+    const partyIds = new Set(questSelectedParty.map(p => p.id));
+    container.innerHTML = allUsers.map(u => {
+        const stats = [u.atk,u.mag,u.holy,u.dex,u.lead,u.sur];
+        const mi    = stats.indexOf(Math.max(...stats));
+        const slotNum = questSelectedParty.findIndex(p => p.id === u.id);
+        const inParty = slotNum !== -1;
+        return `<div class="adv-card${inParty?' in-party':''}" onclick="toggleQuestAdvCard(${u.id})">
+            <img src="/static/images/${u.img_url||''}" onerror="this.style.display='none'"
+                 style="width:38px;height:38px;border-radius:6px;object-fit:cover;background:#222;flex-shrink:0;">
+            <div style="flex:1;min-width:0;">
+                <div style="font-size:0.8rem;font-weight:bold;color:#ecf0f1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${u.name||u.job}</div>
+                <div style="font-size:0.62rem;color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${u.job}</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0;">
+                ${inParty?`<span class="slot-badge">슬롯${slotNum+1}</span>`:''}
+                <span style="font-size:0.68rem;color:#d4af37;white-space:nowrap;">${STAT_ICONS[mi]} ${STAT_SHORT[mi]} ${stats[mi]}</span>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+// ── 파티 구성 탭 전용 추천 ──
+function partyRecommendByStatIndices(indices) {
+    const pickedIds = new Set();
+    selectedParty = [];
+
+    for (const si of indices) {
+        if (selectedParty.length >= 3) break;
+        const col = ['atk','mag','holy','dex','lead','sur'][si];
+        const best = [...allUsers].sort((a,b) => b[col]-a[col]).find(u => !pickedIds.has(u.id));
+        if (best) { pickedIds.add(best.id); selectedParty.push({...best, targetStatIdx:si}); }
+    }
+    if (selectedParty.length < 3) {
+        const byTotal = [...allUsers]
+            .filter(u => !pickedIds.has(u.id))
+            .sort((a,b) => (b.atk+b.mag+b.holy+b.dex+b.lead+b.sur)-(a.atk+a.mag+a.holy+a.dex+a.lead+a.sur));
+        for (const u of byTotal) {
+            if (selectedParty.length >= 3) break;
+            const stats = [u.atk,u.mag,u.holy,u.dex,u.lead,u.sur];
+            selectedParty.push({...u, targetStatIdx: stats.indexOf(Math.max(...stats))});
+            pickedIds.add(u.id);
+        }
+    }
+
+    renderPartySlots();
+    updateCombinedStats();
+    renderAdvList();
+}
+
+function removeFromSlot(slotIdx) {
+    selectedParty.splice(slotIdx, 1);
+    renderPartySlots();
+    updateCombinedStats();
+}
+
+function renderPartySlots() {
+    for (let i=0; i<3; i++) {
+        const slot = document.getElementById(`slot-${i}`);
+        const m    = selectedParty[i];
+        if (m) {
+            const stats = [m.atk,m.mag,m.holy,m.dex,m.lead,m.sur];
+            slot.style.border='1px solid #d4af37';
+            slot.style.background='rgba(212,175,55,0.05)';
+            slot.innerHTML = `
+                <button class="slot-remove" onclick="removeFromSlot(${i})">✕</button>
+                <img src="/static/images/${m.img_url||''}" onerror="this.style.display='none'"
+                     style="width:54px;height:54px;border-radius:8px;object-fit:cover;background:#111;margin-bottom:4px;">
+                <div style="font-size:0.8rem;font-weight:bold;color:#d4af37;word-break:keep-all;">${m.name||m.job}</div>
+                <div style="font-size:0.65rem;color:#888;">${m.mbti}</div>
+                <div style="font-size:0.65rem;color:#d4af37;margin-top:3px;">${STAT_ICONS[m.targetStatIdx]} ${stats[m.targetStatIdx]}</div>`;
+        } else {
+            slot.style.border='1px dashed #444'; slot.style.background='transparent';
+            slot.innerHTML = `<div style="font-size:1.8rem;color:#444;">+</div><div style="color:#555;font-size:0.75rem;">슬롯 ${i+1}</div>`;
+        }
+    }
+}
+
+function updateCombinedStats() {
+    const sec = document.getElementById('combined-section');
+    if (!selectedParty.length) { sec.style.display='none'; return; }
+    sec.style.display = 'block';
+
+    const partySum = selectedParty.reduce((acc,m) => {
+        const s=[m.atk,m.mag,m.holy,m.dex,m.lead,m.sur];
+        return acc.map((v,i) => v+s[i]);
+    }, [0,0,0,0,0,0]);
+    const n = selectedParty.length;
+    // 팀 평균 = (나 + 파티원들) / (1 + n)
+    const teamAvg = myStats.map((v,i) => +((v + partySum[i]) / (n+1)).toFixed(1));
+
+    if (partyChart) {
+        partyChart.data.datasets[0].data = myStats;
+        partyChart.data.datasets[1].data = teamAvg;
+        partyChart.update();
+    } else {
+        const ctx = document.getElementById('partyChart').getContext('2d');
+        partyChart = new Chart(ctx, {
+            type:'radar',
+            data:{
+                labels: STAT_LABELS,
+                datasets:[
+                    {label:'내 스탯',   data:myStats,  backgroundColor:'rgba(212,175,55,0.15)', borderColor:'rgba(212,175,55,0.5)', borderWidth:1, pointBackgroundColor:'#d4af37', pointRadius:3},
+                    {label:'파티 합류 후', data:teamAvg, backgroundColor:'rgba(100,180,255,0.3)',  borderColor:'#64b4ff',              borderWidth:2, pointBackgroundColor:'#64b4ff', pointRadius:4},
+                ]
+            },
+            options:{
+                scales:{r:{min:0,max:10,ticks:{display:false},grid:{color:'rgba(255,255,255,0.1)'},angleLines:{color:'rgba(255,255,255,0.2)'},pointLabels:{color:'#ecf0f1',font:{size:11,weight:'bold'}}}},
+                plugins:{legend:{labels:{color:'#aaa',font:{size:10},boxWidth:12}}}
+            }
+        });
+    }
+
+    // 바: 기본 스탯 (금색) + 증감분 (파란/빨간)
+    document.getElementById('combined-bars').innerHTML = myStats.map((mv,i) => {
+        const after = teamAvg[i];
+        const delta = +(after - mv).toFixed(1);
+        const basePct  = mv / 10 * 100;
+        const deltaPct = Math.abs(delta) / 10 * 100;
+        const deltaClass = delta > 0 ? 'pos' : delta < 0 ? 'neg' : 'neu';
+        const deltaStr   = delta > 0 ? `+${delta}` : delta < 0 ? `${delta}` : '±0';
+        const deltaBar   = delta > 0
+            ? `<div class="bar-plus"  style="width:${deltaPct}%"></div>`
+            : delta < 0
+            ? '' // 감소분은 base 바를 줄여서 표현
+            : '';
+        const baseActualPct = delta < 0 ? Math.max(0, (mv + delta) / 10 * 100) : basePct;
+        return `<div class="comb-bar-row">
+            <span class="stat-name">${STAT_LABELS[i]}</span>
+            <div class="bar-wrap">
+                <div class="bar-base" style="width:${delta < 0 ? baseActualPct : basePct}%"></div>
+                ${deltaBar}
+            </div>
+            <div class="stat-right">
+                <span class="stat-after">${after}</span>
+                <span class="stat-delta ${deltaClass}">(${deltaStr})</span>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+// ── Adventurer list ──
+function toggleAdvCard(userId) {
+    const u = allUsers.find(u => u.id === userId);
+    if (!u) return;
+    const partyIdx = selectedParty.findIndex(p => p.id === userId);
+    if (partyIdx !== -1) {
+        selectedParty.splice(partyIdx, 1);
+    } else {
+        if (selectedParty.length >= 3) return; // 이미 꽉 찬 경우
+        const stats = [u.atk,u.mag,u.holy,u.dex,u.lead,u.sur];
+        selectedParty.push({...u, targetStatIdx: stats.indexOf(Math.max(...stats))});
+    }
+    renderPartySlots();
+    updateCombinedStats();
+    renderAdvList();
+}
+
+function renderAdvList() {
+    const container = document.getElementById('adventurer-list');
+    if (!allUsers.length) { container.innerHTML='<div style="color:#555;text-align:center;padding:20px;">등록된 모험가가 없습니다</div>'; return; }
+    const partyIds = new Set(selectedParty.map(p => p.id));
+    container.innerHTML = allUsers.map(u => {
+        const stats = [u.atk,u.mag,u.holy,u.dex,u.lead,u.sur];
+        const mi    = stats.indexOf(Math.max(...stats));
+        const slotNum = selectedParty.findIndex(p => p.id === u.id);
+        const inParty = slotNum !== -1;
+        return `<div class="adv-card${inParty?' in-party':''}" onclick="toggleAdvCard(${u.id})">
+            <img src="/static/images/${u.img_url||''}" onerror="this.style.display='none'"
+                 style="width:38px;height:38px;border-radius:6px;object-fit:cover;background:#222;flex-shrink:0;">
+            <div style="flex:1;min-width:0;">
+                <div style="font-size:0.8rem;font-weight:bold;color:#ecf0f1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${u.name||u.job}</div>
+                <div style="font-size:0.62rem;color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${u.job}</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0;">
+                ${inParty?`<span class="slot-badge">슬롯${slotNum+1}</span>`:''}
+                <span style="font-size:0.68rem;color:#d4af37;white-space:nowrap;">${STAT_ICONS[mi]} ${STAT_SHORT[mi]} ${stats[mi]}</span>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+fetch('/api/party-members')
+    .then(r => r.json())
+    .then(data => { allUsers = data; renderAdvList(); renderQuestAdvList(); })
+    .catch(() => {
+        document.getElementById('adventurer-list').innerHTML='<div style="color:#555;text-align:center;padding:20px;">불러오기 실패</div>';
+        document.getElementById('quest-adventurer-list').innerHTML='<div style="color:#555;text-align:center;padding:20px;">불러오기 실패</div>';
+    });
+
+// ── Passive/Skill tooltips ──
+(function(){
+    const tooltip = document.createElement('div');
+    tooltip.className = 'ps-tooltip';
+    document.body.appendChild(tooltip);
+    document.querySelectorAll('.ps-btn[data-tooltip]').forEach(btn => {
+        if (!btn.dataset.tooltip) return;
+        btn.addEventListener('mouseenter', () => {
+            const r = btn.getBoundingClientRect();
+            tooltip.textContent = btn.dataset.tooltip;
+            tooltip.style.display = 'block';
+            tooltip.style.left  = Math.min(r.left, window.innerWidth - 260) + 'px';
+            tooltip.style.top   = (r.top - tooltip.offsetHeight - 8) + 'px';
+            requestAnimationFrame(() => { tooltip.style.opacity='1'; });
+        });
+        btn.addEventListener('mouseleave', () => {
+            tooltip.style.opacity='0';
+            setTimeout(() => { tooltip.style.display='none'; }, 180);
+        });
+    });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Outer glow ring -->
+  <circle cx="16" cy="16" r="13" fill="none" stroke="#d4af3733" stroke-width="1"/>
+  <!-- 8-pointed star -->
+  <path d="M16 3
+           L17.5 13 L25 7
+           L19 14.5 L29 16
+           L19 17.5 L25 25
+           L17.5 19 L16 29
+           L14.5 19 L7 25
+           L13 17.5 L3 16
+           L13 14.5 L7 7
+           L14.5 13 Z"
+        fill="#d4af37" opacity="0.85"/>
+  <!-- Center circle -->
+  <circle cx="16" cy="16" r="3.5" fill="#1a1a22" stroke="#d4af37" stroke-width="1"/>
+  <circle cx="16" cy="16" r="1.5" fill="#ffe066"/>
+</svg>

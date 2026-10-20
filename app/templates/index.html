@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>모험자 자격 테스트</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Noto Sans KR', sans-serif;
+            background: radial-gradient(circle, #2a2a35, #101014);
+            color: #ecf0f1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 600px;
+            background: rgba(40,40,48,0.9);
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+        }
+
+        h1 {
+            color: #d4af37;
+            margin-bottom: 20px;
+        }
+
+        .progress {
+            margin-bottom: 15px;
+            color: #d4af37;
+            font-weight: bold;
+        }
+
+        .question-block {
+            display: none;
+        }
+
+        .question-block.active {
+            display: block;
+        }
+
+        .question {
+            font-size: 16px;
+            margin-bottom: 30px;
+            white-space: normal;
+            word-break: break-all;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .option {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid #aaa;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .option:nth-child(1),
+        .option:nth-child(5) { width: 60px; height: 60px; }
+
+        .option:nth-child(3) { width: 40px; height: 40px; }
+
+        .option:hover {
+            border-color: #d4af37;
+            background: rgba(212,175,55,0.2);
+        }
+
+        .selected {
+            background: #d4af37;
+            border-color: #d4af37;
+            transform: scale(1.1);
+        }
+
+        /* 🔥 라벨 스타일 */
+        .labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .disagree {
+            color: #3498db;
+            font-weight: bold;
+        }
+
+        .neutral {
+            color: #aaa;
+            font-weight: bold;
+        }
+
+        .agree {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        button {
+            margin-top: 30px;
+            padding: 12px;
+            width: 100%;
+            background: #d4af37;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            background: #444;
+            color: #777;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container"> <h1>자격 검증 시험</h1>
+
+        <form id="quizForm" action="/result" method="POST" onsubmit="if(document.getElementById('submitBtn').style.display === 'none') return false;">
+            <div id="nameSection" style="text-align: center; padding: 50px 0;">
+                <label for="user_name" style="color: #d4af37; font-weight: bold; display: block; margin-bottom: 20px; font-size: 1.2rem;">
+                    🛡️ 등록할 모험가의 성함을 알려주세요
+                </label>
+                <input type="text" id="user_name" name="user_name" placeholder="이름을 입력하세요" required
+                        onkeyup="if(window.event.keyCode==13){startQuiz()}"
+                        style="background: #222; border: 1px solid #d4af37; color: white; padding: 15px; border-radius: 5px; width: 280px; font-size: 1rem; margin-bottom: 20px;">
+                <br>
+                <button type="button" id="startBtn" onclick="startQuiz()" class="submit-btn" style="width: 200px;"> START </button>
+            </div>
+
+            <div id="quizSection" style="display: none;">
+                <div class="progress" id="progressText">1 / {{ questions|length }}</div>
+
+                {% for q in questions %}
+                {% set outer_loop_index = loop.index0 %}
+                <div class="question-block {% if outer_loop_index == 0 %}active{% endif %}" id="q_block_{{ outer_loop_index }}">
+                    <div class="question" title="{{ q[2] }}">{{ q[2] }}</div>
+                    <div class="options">
+                        {% for val in [-1, -0.5, 0, 0.5, 1] %}
+                        <div class="option" onclick="selectOption(this, {{ outer_loop_index }}, {{ val }})"></div>
+                        {% endfor %}
+                    </div>
+                    <div class="labels">
+                        <span class="disagree">매우 아니다</span>
+                        <span class="neutral">보통</span>
+                        <span class="agree">매우 그렇다</span>
+                    </div>
+                    <input type="hidden" name="q{{ outer_loop_index }}" id="q_input_{{ outer_loop_index }}">
+                </div>
+                {% endfor %}
+
+                <div style="margin-top: 20px; text-align: center;">
+                    <button type="button" id="nextBtn" onclick="nextQuestion()" disabled>다음 질문</button>
+                    <button type="submit" id="submitBtn" style="display:none;">⚔️ 결과 확인하기</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+
+<script>
+    let current = 0;
+
+    function startQuiz() {
+        const nameInput = document.getElementById('user_name');
+        if (!nameInput || nameInput.value.trim() === "") {
+            alert("🛡️ 모험가의 이름을 입력해주세요!");
+            if (nameInput) nameInput.focus();
+            return;
+        }
+        document.getElementById('nameSection').style.display = 'none';
+        document.getElementById('quizSection').style.display = 'block';
+    }
+
+    window.onload = function() {
+        const questionBlocks = document.querySelectorAll(".question-block");
+        const total = questionBlocks.length;
+
+        window.selectOption = function(elem, idx, value) {
+            const parent = elem.parentElement;
+            parent.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+            elem.classList.add('selected');
+            document.getElementById(`q_input_${idx}`).value = value;
+            document.getElementById("nextBtn").disabled = false;
+        };
+
+        window.nextQuestion = function() {
+            if (current < total - 1) {
+                questionBlocks[current].classList.remove("active");
+                current++;
+                questionBlocks[current].classList.add("active");
+                document.getElementById("progressText").innerText = `${current + 1} / ${total}`;
+                document.getElementById("nextBtn").disabled = true;
+                if (current === total - 1) {
+                    document.getElementById("nextBtn").style.display = "none";
+                    document.getElementById("submitBtn").style.display = "inline-block";
+                }
+            }
+        };
+    };
+</script>
+
+</body>
+</html>

@@ -34,12 +34,13 @@
 index.html              소개 페이지 (GitHub Pages)
 app/
   app.py                Flask 서버 (/, /register, /result, /api/party-members)
+  model.py              설문 문항 구성, MBTI 예측, RPG 스탯 변환, 파티 추천 로직
   mbti_preprocessing.py 원본 7점 척도 → -1~1 스케일 변환
   train_models.py       축별 XGBoost 학습 → models.pkl
   seed_db.py            SQLite 초기화 + NPC 16명 시드 데이터
+  templates/            intro.html(시작), index.html(설문), result.html(결과)
+  static/images/        직업 일러스트, 패시브/스킬 아이콘
 ```
-
-> `app/model.py`(예측·스탯 변환 로직)와 `templates/`(intro·index·result.html)는 아직 업로드 전입니다.
 
 ## 실행
 

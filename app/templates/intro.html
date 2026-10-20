@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>모험자 자격 테스트</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Noto Sans KR', sans-serif;
+            background: #0d0e10;
+        }
+
+        .bg {
+            position: fixed;
+            inset: 0;
+            background: url('/static/images/intro.png') center center / contain no-repeat;
+        }
+
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.15);
+        }
+
+        .enter-btn {
+            position: fixed;
+            bottom: 12%;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 16px 52px;
+            background: linear-gradient(135deg, #d4af37, #b8960f);
+            border: none;
+            border-radius: 8px;
+            color: #1a1a20;
+            font-size: 1.15rem;
+            font-weight: bold;
+            cursor: pointer;
+            letter-spacing: 0.08em;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.6), 0 0 20px rgba(212,175,55,0.4);
+            transition: all 0.25s;
+            white-space: nowrap;
+        }
+
+        .enter-btn:hover {
+            transform: translateX(-50%) translateY(-3px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.7), 0 0 30px rgba(212,175,55,0.6);
+        }
+
+        /* 확인 모달 */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-box {
+            background: rgba(30,30,38,0.97);
+            border: 1px solid rgba(212,175,55,0.4);
+            border-radius: 16px;
+            padding: 48px 40px;
+            text-align: center;
+            box-shadow: 0 10px 60px rgba(0,0,0,0.9);
+            max-width: 340px;
+            width: 88%;
+            animation: popIn 0.2s ease;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to   { transform: scale(1);   opacity: 1; }
+        }
+
+        .modal-icon { font-size: 2.4rem; margin-bottom: 14px; }
+
+        .modal-text {
+            font-size: 1.4rem;
+            color: #d4af37;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .modal-sub {
+            font-size: 0.88rem;
+            color: #888;
+            margin-bottom: 34px;
+            line-height: 1.7;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+        }
+
+        .btn-yes {
+            padding: 12px 32px;
+            background: linear-gradient(135deg, #d4af37, #b8960f);
+            border: none;
+            border-radius: 8px;
+            color: #1a1a20;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-yes:hover { transform: scale(1.05); }
+
+        .btn-no {
+            padding: 12px 32px;
+            background: transparent;
+            border: 1px solid #555;
+            border-radius: 8px;
+            color: #888;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-no:hover { border-color: #aaa; color: #ccc; }
+    </style>
+</head>
+<body>
+
+    <div class="bg"></div>
+    <div class="overlay"></div>
+
+    <button class="enter-btn" onclick="openModal()">시작</button>
+
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal-box">
+            <div class="modal-icon">🛡️</div>
+            <div class="modal-text">준비가 되셨나요?</div>
+            <div class="modal-sub">
+                자격 검증 시험을 시작합니다.<br>
+                모험가 등록을 진행하시겠습니까?
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-yes" onclick="enterGuild()">예</button>
+                <button class="btn-no" onclick="closeModal()">아니오</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+    function openModal() {
+        document.getElementById('confirmModal').classList.add('show');
+    }
+    function closeModal() {
+        document.getElementById('confirmModal').classList.remove('show');
+    }
+    function enterGuild() {
+        window.location.href = '/register';
+    }
+    document.getElementById('confirmModal').addEventListener('click', function(e) {
+        if (e.target === this) closeModal();
+    });
+</script>
+
+</body>
+</html>

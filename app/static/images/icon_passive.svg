@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Shield body -->
+  <path d="M16 3 L27 8 L27 17 C27 23.5 21.5 29 16 31 C10.5 29 5 23.5 5 17 L5 8 Z"
+        fill="#1a1a22" stroke="#d4af37" stroke-width="1.6" stroke-linejoin="round"/>
+  <!-- Inner shield detail -->
+  <path d="M16 7 L23 10.5 L23 17 C23 21.5 19.5 25.5 16 27.5 C12.5 25.5 9 21.5 9 17 L9 10.5 Z"
+        fill="none" stroke="#d4af3766" stroke-width="0.8"/>
+  <!-- Center gem -->
+  <polygon points="16,12 18.2,15 16,18 13.8,15"
+           fill="#d4af37" opacity="0.9"/>
+  <!-- Gem shine -->
+  <line x1="16" y1="12" x2="16" y2="10" stroke="#ffe066" stroke-width="0.8" opacity="0.6"/>
+  <line x1="18.2" y1="15" x2="20" y2="15" stroke="#ffe066" stroke-width="0.8" opacity="0.6"/>
+</svg>
